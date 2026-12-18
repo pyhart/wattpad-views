@@ -243,6 +243,16 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
 
   try {
+    // The Witty app shell carries a few routes this focused views server does not implement
+    // (likes, per-user prefs sync, daily coupons, admin perms). Answer them quietly so the
+    // app does not show error banners. The real views routes are handled below as normal.
+    if (req.method === 'GET' && url.pathname === '/api/likes/status') return json(res, 200, { running: false, done: 0, total: 0 });
+    if (url.pathname === '/api/likes/start' || url.pathname === '/api/likes/stop') return json(res, 200, { ok: true });
+    if (req.method === 'GET' && url.pathname === '/api/auth/state') return json(res, 200, { admin: false });
+    if (req.method === 'GET' && url.pathname === '/api/prefs') return json(res, 200, { prefs: {} });
+    if (req.method === 'POST' && url.pathname === '/api/prefs') return json(res, 200, { ok: true });
+    if (req.method === 'POST' && url.pathname === '/api/daily') return json(res, 200, { ok: true });
+
     if (req.method === 'GET' && url.pathname === '/api/session') {
       const s = loadSession();
       if (!s || !s.token) return json(res, 200, { loggedIn: false });

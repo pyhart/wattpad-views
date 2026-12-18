@@ -390,15 +390,8 @@ fun MeScreen(back: (() -> Unit)?, openList: (String) -> Unit = {}, go: (String) 
             Spacer(Modifier.height(8.dp))
         }
         cardGrid(listOfNotNull(
-            CardItem(Icons.Rounded.SwapHoriz, "Switch account") { switchOpen = true },
-            if (Access.can("chats")) CardItem(Icons.Rounded.Forum, "Messages", "Chats and groups") { go("chats") } else null,
-            CardItem(Icons.Rounded.Bookmarks, "Library") { go("library") },
-            CardItem(Icons.Rounded.PersonAdd, "Following") { openList("follows") },
-            CardItem(Icons.Rounded.Group, "Followers") { openList("followers") },
-            CardItem(Icons.Rounded.Favorite, "Favourites") { go("favs") },
-            CardItem(Icons.Rounded.Block, "Blocked") { go("blocked") },
-            if (Access.can("views")) CardItem(Icons.Rounded.Search, "Search") { go("search") } else null,
-            if (Access.can("views")) CardItem(Icons.Rounded.History, "History") { go("history") } else null,
+            CardItem(Icons.Rounded.Search, "Search") { go("search") },
+            CardItem(Icons.Rounded.History, "History") { go("history") },
         ))
         if (!sIn) item { IconRow(0, 1, Icons.Rounded.Login, "Sign in") { sessDlg = true } }
     }

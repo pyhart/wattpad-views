@@ -88,23 +88,15 @@ fun ModeToggle(people: Boolean, set: (Boolean) -> Unit) {
 fun BooksScreen(open: (String, String) -> Unit, favs: () -> Unit, comment: () -> Unit) {
     val scope = rememberCoroutineScope()
     val vs by rememberPoll("/api/status", 1000)
-    val ls by rememberPoll("/api/likes/status", 1000)
     val book = remember { BookSearch() }
-    var people by remember { mutableStateOf(false) }
-    var action by remember { mutableStateOf(if (Access.can("views")) "views" else "likes") }
     var views by remember { mutableStateOf(Prefs.defViews) }
     var procs by remember { mutableStateOf(Prefs.defProcs) }
-    var first by remember { mutableStateOf(false) }
     var err by remember { mutableStateOf("") }
     var recent by remember { mutableStateOf(Recent.list()) }
-    val v = vs; val l = ls
+    val v = vs
     val vRun = v?.optBoolean("running") == true
-    val lRun = l?.optBoolean("running") == true
     NotifyOnFinish(vRun, "Views finished")
-    NotifyOnFinish(lRun, "Likes finished")
-    if (people) { FollowScreen(open, favs, comment, header = { item { ModeToggle(true) { people = it }; Spacer(Modifier.height(8.dp)) } }); return }
     Screen("Books", profile = false) {
-        item { ModeToggle(false) { people = it }; Spacer(Modifier.height(8.dp)) }
         val p = book.picked
         if (p == null) {
             bookPicker(book, scope)
@@ -119,21 +111,9 @@ fun BooksScreen(open: (String, String) -> Unit, favs: () -> Unit, comment: () ->
             item { PickedBook(p) { book.picked = null; recent = Recent.list() } }
             item {
                 Spacer(Modifier.height(8.dp))
-                if (Access.can("views") && Access.can("likes")) SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    SegmentedButton(action == "views", { action = "views" }, SegmentedButtonDefaults.itemShape(0, 2)) { Text("Views") }
-                    SegmentedButton(action == "likes", { action = "likes" }, SegmentedButtonDefaults.itemShape(1, 2)) { Text("Likes") }
-                }
-                Spacer(Modifier.height(8.dp))
-                if (action == "views") {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(views, { views = it.filter(Char::isDigit) }, Modifier.weight(1f), singleLine = true, label = { Text("Views") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                        OutlinedTextField(procs, { procs = it.filter(Char::isDigit) }, Modifier.weight(1f), singleLine = true, label = { Text("Processes") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                    }
-                } else {
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        SegmentedButton(!first, { first = false }, SegmentedButtonDefaults.itemShape(0, 2)) { Text("All pages") }
-                        SegmentedButton(first, { first = true }, SegmentedButtonDefaults.itemShape(1, 2)) { Text("First page") }
-                    }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(views, { views = it.filter(Char::isDigit) }, Modifier.weight(1f), singleLine = true, label = { Text("Views") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                    OutlinedTextField(procs, { procs = it.filter(Char::isDigit) }, Modifier.weight(1f), singleLine = true, label = { Text("Processes") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 }
                 ErrorLine(err)
                 Spacer(Modifier.height(8.dp))
@@ -141,14 +121,11 @@ fun BooksScreen(open: (String, String) -> Unit, favs: () -> Unit, comment: () ->
                     err = ""
                     scope.launch {
                         try {
-                            if (action == "views") Api.post("/api/start", obj("episodeId" to p.optString("firstEpisodeId"), "totalViews" to (views.toIntOrNull() ?: 0), "processes" to (procs.toIntOrNull() ?: 1), "retries" to Prefs.retries, "novel" to novelOf(p)))
-                            else Api.post("/api/likes/start", obj("novel" to novelOf(p), "mode" to if (first) "first" else "all"))
+                            Api.post("/api/start", obj("episodeId" to p.optString("firstEpisodeId"), "totalViews" to (views.toIntOrNull() ?: 0), "processes" to (procs.toIntOrNull() ?: 1), "retries" to Prefs.retries, "novel" to novelOf(p)))
                             Recent.add(p); recent = Recent.list()
                         } catch (e: ApiError) { err = e.message ?: "" }
                     }
-                }, Modifier.fillMaxWidth(), enabled = if (action == "views") !vRun && (views.toIntOrNull() ?: 0) > 0 else !lRun) { Text("Start") }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton({ CommentTarget.book = p; comment() }, Modifier.fillMaxWidth()) { Icon(Icons.AutoMirrored.Rounded.Comment, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Comment on this book") }
+                }, Modifier.fillMaxWidth(), enabled = !vRun && (views.toIntOrNull() ?: 0) > 0) { Text("Start") }
             }
         }
     }

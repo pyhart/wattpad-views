@@ -4,3 +4,7 @@ Thumbs.db
 .session.json
 .history.json
 .proxies.json
+.license.json
+.wrangler/
+cloud/dist/
+cloud/relay/.wrangler/

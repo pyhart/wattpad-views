@@ -6,7 +6,7 @@ const mt = require('./mt');
 const { ViewRunner } = require('./runner');
 const proxyLib = require('./proxy');
 
-const PORT = Number(process.env.PORT || 8799);
+const PORT = Number(process.env.PORT || 8800);
 const SESSION_FILE = path.join(__dirname, '.session.json');
 const PROXY_FILE = path.join(__dirname, '.proxies.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -520,4 +520,6 @@ server.listen(PORT, '0.0.0.0', () => {
   lines.push('  Open a Network URL on another device on the same Wi-Fi.');
   lines.push('');
   process.stdout.write(lines.join('\n') + '\n');
+  // When the relay is turned on, also keep this computer reachable from witty.pages.dev.
+  try { require('./relay').start({ port: PORT }); } catch (e) { console.error('relay:', e.message); }
 });

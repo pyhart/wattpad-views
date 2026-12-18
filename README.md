@@ -18,7 +18,7 @@ cd wattpad-views
 npm start
 ```
 
-It prints an address, by default `http://localhost:8799`. Open that in any browser. The server listens on all interfaces, so the same page works from a phone on your wifi at `http://<your-pc-ip>:8799`. Set `PORT` if 8799 is taken.
+It prints an address, by default `http://localhost:8800`. Open that in any browser. The server listens on all interfaces, so the same page works from a phone on your wifi at `http://<your-pc-ip>:8800`. Set `PORT` if 8800 is taken. The port is 8800 on purpose, so this does not clash with the Mobi/kuku tool, which uses 8799, if you run both on the same PC.
 
 You sign in once. Email and password go to `POST /v4/sessions`, the server answers with a `token` cookie, and that token is saved to a local `.session.json` (gitignored) so the next start skips the login. If you already have a token from a capture you can paste it instead. There's no register button on purpose, because Wattpad's signup sits behind a reCAPTCHA and I'm not going to pretend that can be automated.
 

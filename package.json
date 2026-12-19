@@ -8,6 +8,7 @@
   "scripts": {
     "start": "node server.js",
     "cloud-setup": "node cloud-setup.js",
-    "cloud-deploy": "node cloud-deploy.js"
+    "cloud-deploy": "node cloud-deploy.js",
+    "cloud-link": "node cloud-link.js"
   }
 }

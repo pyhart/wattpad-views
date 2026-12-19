@@ -11,7 +11,7 @@ const { deploy } = require('./cloud-deploy');
 
 const PROJECT = 'witty';
 const dir = __dirname;
-const FILE = path.join(dir, '.license.json');
+const FILE = path.join(dir, '.witty.json');
 
 function ask(q, hidden) {
   return new Promise((resolve) => {

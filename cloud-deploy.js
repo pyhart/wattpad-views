@@ -7,7 +7,7 @@ const { spawnSync } = require('child_process');
 
 const PROJECT = 'witty';
 const root = __dirname;
-const FILE = path.join(root, '.license.json');
+const FILE = path.join(root, '.witty.json');
 
 function wrangler(cwd, args, input) {
   const r = spawnSync('npx', ['--yes', 'wrangler', ...args], { cwd, input, encoding: 'utf8', shell: process.platform === 'win32' });

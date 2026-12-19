@@ -1,12 +1,12 @@
 // Keeps this computer reachable from your website (witty.pages.dev) with no open port and no tunnel.
 // It connects OUT to the relay and answers the requests it passes on by calling this same app on localhost.
-// Only runs when you turned the relay on: "relay": true in .license.json, or WITTY_RELAY=1.
+// Only runs when you turned the relay on: "relay": true in .witty.json, or WITTY_RELAY=1.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
 const SITE = 'wss://witty-8dk.pages.dev/relay-pc';
-const FILE = path.join(__dirname, '.license.json');
+const FILE = path.join(__dirname, '.witty.json');
 const SKIP = new Set(['connection', 'keep-alive', 'transfer-encoding', 'content-length', 'upgrade', 'host', 'accept-encoding']);
 
 function cfg() { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return {}; } }
@@ -17,9 +17,9 @@ function start({ port }) {
   const on = c.relay === true || process.env.WITTY_RELAY === '1';
   const key = c.relayKey || '';
   if (started || process.env.WITTY_NO_RELAY === '1') return;
-  if (!on) { console.log('  relay: OFF on this computer. No .license.json with "relay": true here. Copy .license.json from the computer you deployed from, or run  npm run cloud-deploy  on this one. The website cannot reach this PC until then.'); return; }
+  if (!on) { console.log('  relay: OFF on this computer. No .witty.json with "relay": true here. Copy .witty.json from the computer you deployed from, or run  npm run cloud-deploy  on this one. The website cannot reach this PC until then.'); return; }
   if (typeof WebSocket === 'undefined') { console.log('  relay: this Node has no built-in WebSocket. Use Node 22 or newer so the website can reach this PC.'); return; }
-  if (!key) { console.log('  relay: no relay key in .license.json. Run  npm run cloud-deploy  once (or copy a .license.json that has relayKey).'); return; }
+  if (!key) { console.log('  relay: no relay key in .witty.json. Run  npm run cloud-deploy  once (or copy a .witty.json that has relayKey).'); return; }
   started = true;
   let wait = 2000;
   let ws = null;

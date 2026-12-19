@@ -79,12 +79,10 @@ private val menu = listOf(
     Triple("logs", "Logs", Icons.Rounded.Article),
 )
 
-/** The menu in four groups; the owner-only entries stay hidden for everyone else. */
+/** Witty focused menu: only the pages this views backend actually serves. Proxies is surfaced first. */
 private val menuGroups = listOf(
-    "Tools" to listOf("grabber", "follow", "agents", "procs"),
-    "Accounts" to listOf("newacct", "kuku", "gmail", "proxies", "workers"),
-    "App" to listOf("look", "notify", "storylang", "bonus", "speed", "update"),
-    "Access" to listOf("license", "login", "users", "logs"),
+    "Runs" to listOf("proxies", "procs", "speed"),
+    "App" to listOf("look", "notify"),
 )
 
 @Composable

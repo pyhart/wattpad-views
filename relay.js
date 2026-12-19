@@ -9,7 +9,8 @@ const SITE = 'wss://witty-8dk.pages.dev/relay-pc';
 const FILE = path.join(__dirname, '.witty.json');
 const SKIP = new Set(['connection', 'keep-alive', 'transfer-encoding', 'content-length', 'upgrade', 'host', 'accept-encoding']);
 
-function cfg() { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return {}; } }
+// Strip a leading BOM: PowerShell's "utf8" writes one, and JSON.parse chokes on it.
+function cfg() { try { return JSON.parse(fs.readFileSync(FILE, 'utf8').replace(/^\uFEFF/, '')); } catch { return {}; } }
 
 let started = false;
 function start({ port }) {

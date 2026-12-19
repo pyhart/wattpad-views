@@ -16,8 +16,10 @@ function start({ port }) {
   const c = cfg();
   const on = c.relay === true || process.env.WITTY_RELAY === '1';
   const key = c.relayKey || '';
-  if (started || !on || process.env.WITTY_NO_RELAY === '1' || typeof WebSocket === 'undefined') return;
-  if (!key) { console.log('  relay: no relay key yet. Run  npm run cloud-deploy  once.'); return; }
+  if (started || process.env.WITTY_NO_RELAY === '1') return;
+  if (!on) { console.log('  relay: OFF on this computer. No .license.json with "relay": true here. Copy .license.json from the computer you deployed from, or run  npm run cloud-deploy  on this one. The website cannot reach this PC until then.'); return; }
+  if (typeof WebSocket === 'undefined') { console.log('  relay: this Node has no built-in WebSocket. Use Node 22 or newer so the website can reach this PC.'); return; }
+  if (!key) { console.log('  relay: no relay key in .license.json. Run  npm run cloud-deploy  once (or copy a .license.json that has relayKey).'); return; }
   started = true;
   let wait = 2000;
   let ws = null;

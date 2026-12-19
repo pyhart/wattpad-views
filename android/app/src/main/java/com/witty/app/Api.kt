@@ -113,11 +113,10 @@ object Api {
     suspend fun post(path: String, body: JSONObject = JSONObject()): JSONObject =
         run(Request.Builder().url("$base$path").post(body.toString().toRequestBody("application/json".toMediaType())).build())
 
-    /** Witty signs in with a Wattpad web token, the way the views server expects. */
-    suspend fun login(token: String) {
-        post("/api/login", JSONObject().put("token", token.trim()))
-        val s = try { get("/api/session") } catch (_: ApiError) { JSONObject() }
-        markSigned(true, s.optString("nickname").ifBlank { s.optString("email") })
+    /** Sign in with a Wattpad username (or email) and password; the server fetches the token. */
+    suspend fun login(user: String, password: String) {
+        val r = post("/api/login", JSONObject().put("email", user.trim()).put("password", password))
+        markSigned(true, r.optString("nickname").ifBlank { r.optString("email").ifBlank { user.trim() } })
     }
     suspend fun logout() { try { post("/api/logout") } catch (_: Exception) {}; markSigned(false) }
     fun enc(s: String): String = java.net.URLEncoder.encode(s, "UTF-8")

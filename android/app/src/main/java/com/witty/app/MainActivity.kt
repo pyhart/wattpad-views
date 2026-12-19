@@ -140,23 +140,38 @@ fun Root() {
 @Composable
 fun Login() {
     val scope = rememberCoroutineScope()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var server by remember { mutableStateOf(Api.base) }
-    var token by remember { mutableStateOf("") }
+    var user by remember { mutableStateOf("") }
+    var pass by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var making by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().systemBarsPadding().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Text("Witty", style = MaterialTheme.typography.displaySmall)
         Spacer(Modifier.height(24.dp))
         OutlinedTextField(server, { server = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Server") })
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(token, { token = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Wattpad token") }, visualTransformation = PasswordVisualTransformation())
-        ErrorLine(err)
-        Spacer(Modifier.height(16.dp))
-        Button({
-            busy = true; err = ""
-            scope.launch { try { Api.changeBase(server); Api.login(token) } catch (e: ApiError) { err = e.message ?: "Failed" }; busy = false }
-        }, Modifier.fillMaxWidth(), enabled = !busy && token.isNotBlank()) { Text("Sign in") }
-        Spacer(Modifier.height(10.dp))
-        Text("Paste your Wattpad web token (the \"token\" cookie from wattpad.com while signed in).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (!making) {
+            OutlinedTextField(user, { user = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Wattpad username or email") })
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(pass, { pass = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Password") }, visualTransformation = PasswordVisualTransformation())
+            ErrorLine(err)
+            Spacer(Modifier.height(16.dp))
+            Button({
+                busy = true; err = ""
+                scope.launch { try { Api.changeBase(server); Api.login(user, pass) } catch (e: ApiError) { err = e.message ?: "Failed" }; busy = false }
+            }, Modifier.fillMaxWidth(), enabled = !busy && user.isNotBlank() && pass.isNotBlank()) { Text("Sign in") }
+            Spacer(Modifier.height(8.dp))
+            TextButton({ making = true; err = "" }) { Text("Create a Wattpad account") }
+        } else {
+            Text("Wattpad makes you pass a captcha to sign up, so new accounts are created on Wattpad itself. Make one there, then come back and sign in.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(16.dp))
+            Button({
+                try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("https://www.wattpad.com/signup"))) } catch (_: Exception) {}
+            }, Modifier.fillMaxWidth()) { Text("Open Wattpad sign up") }
+            Spacer(Modifier.height(8.dp))
+            TextButton({ making = false }) { Text("Back to sign in") }
+        }
     }
 }
